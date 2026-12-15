@@ -113,7 +113,8 @@ The `User`, `Account`, `Session` and `VerificationToken` models come from the Au
 ## Environment variables
 
 ```
-DATABASE_URL=
+DATABASE_URL=   # Neon pooled connection (app runtime)
+DIRECT_URL=     # Neon direct connection (Prisma CLI / migrations)
 AUTH_SECRET=
 AUTH_GITHUB_ID=
 AUTH_GITHUB_SECRET=

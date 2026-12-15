@@ -1,0 +1,38 @@
+import { PrismaAdapter } from "@auth/prisma-adapter";
+import NextAuth from "next-auth";
+import GitHub from "next-auth/providers/github";
+import { redirect } from "next/navigation";
+
+import { db } from "@/lib/db";
+
+// Auth.js config. The GitHub provider reads AUTH_GITHUB_ID and
+// AUTH_GITHUB_SECRET from the environment, and Auth.js reads AUTH_SECRET.
+export const { handlers, auth, signIn, signOut } = NextAuth({
+  // With an adapter, sessions are stored in the database (the Session table)
+  // and the browser cookie only holds a random session token.
+  adapter: PrismaAdapter(db),
+  providers: [GitHub],
+  pages: {
+    signIn: "/login",
+  },
+  callbacks: {
+    // Expose the user's database id on `session.user.id`, so pages and
+    // server actions can filter snippets by owner.
+    session({ session, user }) {
+      session.user.id = user.id;
+      return session;
+    },
+  },
+});
+
+/**
+ * Returns the signed-in user, or redirects to /login if there is none.
+ * Use it at the top of every protected page and server action.
+ */
+export async function requireUser() {
+  const session = await auth();
+  if (!session?.user?.id) {
+    redirect("/login");
+  }
+  return session.user;
+}

@@ -1,7 +1,9 @@
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
-// Temporary landing page for milestone 1. It proves Tailwind and shadcn/ui
-// work; sign-in and the dashboard arrive in milestone 2.
+import { buttonVariants } from "@/components/ui/button";
+
+// Static landing page. "Get started" goes to the dashboard, which sends
+// visitors who aren't signed in to /login.
 export default function Home() {
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-6 px-6 text-center">
@@ -10,9 +12,9 @@ export default function Home() {
         Save your code snippets, find them in seconds and copy them with one
         click.
       </p>
-      <Button size="lg" disabled>
-        Sign in with GitHub (coming soon)
-      </Button>
+      <Link href="/dashboard" className={buttonVariants({ size: "lg" })}>
+        Get started
+      </Link>
     </main>
   );
 }

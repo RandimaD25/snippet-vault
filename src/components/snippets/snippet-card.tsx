@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { CodeBlock } from "@/components/snippets/code-block";
 import { CopyButton } from "@/components/snippets/copy-button";
 import { Badge } from "@/components/ui/badge";
@@ -10,17 +12,16 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import type { Snippet } from "@/generated/prisma/client";
+import { formatDate } from "@/lib/format";
 import { languageLabel } from "@/lib/languages";
 
-const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium" });
-
-// How many lines of code a card shows. The detail page (milestone 5) shows all.
+// How many lines of code a card shows. The detail page shows all of them.
 const PREVIEW_LINES = 12;
 
 type SnippetCardProps = {
   snippet: Pick<
     Snippet,
-    "title" | "description" | "language" | "code" | "tags" | "updatedAt"
+    "id" | "title" | "description" | "language" | "code" | "tags" | "updatedAt"
   >;
 };
 
@@ -33,7 +34,14 @@ export function SnippetCard({ snippet }: SnippetCardProps) {
     <Card>
       <CardHeader>
         <div className="flex items-start justify-between gap-3">
-          <CardTitle className="truncate">{snippet.title}</CardTitle>
+          <CardTitle className="truncate">
+            <Link
+              href={`/snippets/${snippet.id}`}
+              className="underline-offset-4 hover:underline"
+            >
+              {snippet.title}
+            </Link>
+          </CardTitle>
           <Badge variant="secondary" className="shrink-0">
             {languageLabel(snippet.language)}
           </Badge>
@@ -55,9 +63,12 @@ export function SnippetCard({ snippet }: SnippetCardProps) {
           />
         </div>
         {hiddenLines > 0 && (
-          <p className="text-xs text-muted-foreground">
+          <Link
+            href={`/snippets/${snippet.id}`}
+            className="text-xs text-muted-foreground underline-offset-4 hover:underline"
+          >
             +{hiddenLines} more {hiddenLines === 1 ? "line" : "lines"}
-          </p>
+          </Link>
         )}
       </CardContent>
 
@@ -68,7 +79,7 @@ export function SnippetCard({ snippet }: SnippetCardProps) {
           </Badge>
         ))}
         <span className="ml-auto text-xs text-muted-foreground">
-          Updated {dateFormat.format(snippet.updatedAt)}
+          Updated {formatDate(snippet.updatedAt)}
         </span>
       </CardFooter>
     </Card>

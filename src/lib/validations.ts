@@ -25,6 +25,10 @@ export function normalizeLineEndings(text: string): string {
   return text.replace(/\r\n?/g, "\n");
 }
 
+// Snippet ids arrive from the URL or the browser, so check their shape before
+// querying. Prisma's `@default(cuid())` ids look like "cmj4k2…".
+export const snippetIdSchema = z.cuid();
+
 // Validates the snippet form. Every field arrives from FormData as a string.
 export const snippetSchema = z.object({
   title: z

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useActionState } from "react";
 
-import { createSnippet } from "@/actions/snippets";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,15 +14,32 @@ import {
   DESCRIPTION_MAX,
   TITLE_MAX,
   type SnippetFormState,
+  type SnippetFormValues,
 } from "@/lib/validations";
 
 const initialState: SnippetFormState = {};
 
+type SnippetFormProps = {
+  /** The server action that saves the form: createSnippet, or a bound updateSnippet. */
+  action: (state: SnippetFormState, formData: FormData) => Promise<SnippetFormState>;
+  /** Starting values when editing an existing snippet. */
+  defaultValues?: SnippetFormValues;
+  submitLabel?: string;
+  cancelHref?: string;
+};
+
 // Client Component: it shows the server's validation errors and a pending
 // state while saving. Validation itself happens in the server action.
-export function SnippetForm() {
-  const [state, formAction, pending] = useActionState(createSnippet, initialState);
-  const values = state.values;
+// The same form is used to create and to edit a snippet.
+export function SnippetForm({
+  action,
+  defaultValues,
+  submitLabel = "Save snippet",
+  cancelHref = "/dashboard",
+}: SnippetFormProps) {
+  const [state, formAction, pending] = useActionState(action, initialState);
+  // After a failed save, show what the user typed rather than the originals.
+  const values = state.values ?? defaultValues;
   const errors = state.errors ?? {};
 
   return (
@@ -122,9 +138,9 @@ export function SnippetForm() {
 
       <div className="flex gap-3">
         <Button type="submit" disabled={pending}>
-          {pending ? "Saving…" : "Save snippet"}
+          {pending ? "Saving…" : submitLabel}
         </Button>
-        <Link href="/dashboard" className={buttonVariants({ variant: "outline" })}>
+        <Link href={cancelHref} className={buttonVariants({ variant: "outline" })}>
           Cancel
         </Link>
       </div>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { createSnippet } from "@/actions/snippets";
 import { SnippetForm } from "@/components/snippets/snippet-form";
 import { requireUser } from "@/lib/auth";
 
@@ -22,5 +23,5 @@ export default function NewSnippetPage() {
 // Only signed-in users see the form; others are sent to /login.
 async function NewSnippet() {
   await requireUser();
-  return <SnippetForm />;
+  return <SnippetForm action={createSnippet} />;
 }

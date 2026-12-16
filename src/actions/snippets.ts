@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { auth } from "@/lib/auth";
+import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import {
   snippetSchema,
@@ -32,7 +32,7 @@ export async function createSnippet(
 ): Promise<SnippetFormState> {
   // Always check the session first, and take the owner from it: never from
   // the form, which the browser controls.
-  const session = await auth();
+  const session = await getSession();
   const userId = session?.user?.id;
   if (!userId) {
     return { message: "You need to be signed in to save snippets." };

@@ -4,7 +4,7 @@ import { Suspense } from "react";
 
 import { signInWithGitHub } from "@/actions/auth";
 import { Button } from "@/components/ui/button";
-import { auth } from "@/lib/auth";
+import { getSession } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: "Sign in · Snippet Vault",
@@ -37,7 +37,7 @@ export default function LoginPage() {
 }
 
 async function RedirectIfSignedIn() {
-  const session = await auth();
+  const session = await getSession();
   if (session?.user) {
     redirect("/dashboard");
   }

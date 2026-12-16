@@ -1,3 +1,5 @@
+import { CodeBlock } from "@/components/snippets/code-block";
+import { CopyButton } from "@/components/snippets/copy-button";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -12,6 +14,9 @@ import { languageLabel } from "@/lib/languages";
 
 const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium" });
 
+// How many lines of code a card shows. The detail page (milestone 5) shows all.
+const PREVIEW_LINES = 12;
+
 type SnippetCardProps = {
   snippet: Pick<
     Snippet,
@@ -20,6 +25,10 @@ type SnippetCardProps = {
 };
 
 export function SnippetCard({ snippet }: SnippetCardProps) {
+  const lines = snippet.code.split(/\r?\n/);
+  const preview = lines.slice(0, PREVIEW_LINES).join("\n");
+  const hiddenLines = Math.max(0, lines.length - PREVIEW_LINES);
+
   return (
     <Card>
       <CardHeader>
@@ -36,12 +45,20 @@ export function SnippetCard({ snippet }: SnippetCardProps) {
         )}
       </CardHeader>
 
-      <CardContent>
-        {/* Plain text for now: React escapes it, so code is never run as
-            HTML. Syntax highlighting arrives in milestone 4. */}
-        <pre className="max-h-40 overflow-hidden rounded-lg bg-muted p-3 font-mono text-xs leading-relaxed">
-          <code>{snippet.code}</code>
-        </pre>
+      <CardContent className="space-y-2">
+        {/* The card highlights only a preview; Copy always copies the full code. */}
+        <div className="relative">
+          <CodeBlock code={preview} language={snippet.language} />
+          <CopyButton
+            text={snippet.code}
+            className="absolute top-2 right-2 bg-background/90"
+          />
+        </div>
+        {hiddenLines > 0 && (
+          <p className="text-xs text-muted-foreground">
+            +{hiddenLines} more {hiddenLines === 1 ? "line" : "lines"}
+          </p>
+        )}
       </CardContent>
 
       <CardFooter className="flex flex-wrap items-center gap-2">

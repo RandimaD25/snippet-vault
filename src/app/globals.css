@@ -128,3 +128,12 @@
     @apply font-sans;
   }
 }
+
+/* Shiki code blocks: the HTML carries light colors by default and the dark
+   theme's colors as --shiki-dark* variables. Switch to them in dark mode
+   (dark mode itself is wired up in milestone 8). */
+.dark .shiki,
+.dark .shiki span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+}

@@ -1,6 +1,7 @@
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import NextAuth from "next-auth";
 import GitHub from "next-auth/providers/github";
+import { io } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { db } from "@/lib/db";
@@ -26,11 +27,25 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 });
 
 /**
+ * Reads the current session. Use this instead of calling `auth()` directly.
+ *
+ * Auth.js generates random values before it reads the request's cookies.
+ * With Cache Components, Next.js flags that during prerendering, because a
+ * random value must never be baked into a page shared by everyone.
+ * `await io()` tells Next.js that request-time work follows, so this part
+ * waits for the request (it resolves immediately inside server actions).
+ */
+export async function getSession() {
+  await io();
+  return auth();
+}
+
+/**
  * Returns the signed-in user, or redirects to /login if there is none.
  * Use it at the top of every protected page and server action.
  */
 export async function requireUser() {
-  const session = await auth();
+  const session = await getSession();
   if (!session?.user?.id) {
     redirect("/login");
   }

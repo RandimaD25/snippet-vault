@@ -20,6 +20,11 @@ export function normalizeTags(input: string): string[] {
   return [...new Set(tags)];
 }
 
+/** Converts Windows ("\r\n") and old Mac ("\r") line breaks to "\n". */
+export function normalizeLineEndings(text: string): string {
+  return text.replace(/\r\n?/g, "\n");
+}
+
 // Validates the snippet form. Every field arrives from FormData as a string.
 export const snippetSchema = z.object({
   title: z
@@ -31,8 +36,10 @@ export const snippetSchema = z.object({
   language: z.enum(LANGUAGE_VALUES, "Choose a language from the list."),
 
   // Not trimmed: leading indentation and blank lines can matter in code.
+  // Browsers submit textarea line breaks as "\r\n"; store plain "\n".
   code: z
     .string()
+    .transform(normalizeLineEndings)
     .refine((code) => code.trim().length > 0, "Code is required.")
     .refine(
       (code) => code.length <= CODE_MAX,

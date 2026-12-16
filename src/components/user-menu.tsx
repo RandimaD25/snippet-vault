@@ -2,12 +2,12 @@ import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
 import { UserMenuDropdown } from "@/components/user-menu-dropdown";
-import { auth } from "@/lib/auth";
+import { getSession } from "@/lib/auth";
 
 // Server Component: reads the session, so it must be rendered inside a
 // <Suspense> boundary (see SiteHeader).
 export async function UserMenu() {
-  const session = await auth();
+  const session = await getSession();
 
   if (!session?.user) {
     return (

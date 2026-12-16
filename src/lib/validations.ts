@@ -1,0 +1,71 @@
+import { z } from "zod";
+
+import { LANGUAGE_VALUES } from "@/lib/languages";
+
+export const TITLE_MAX = 100;
+export const DESCRIPTION_MAX = 500;
+export const CODE_MAX = 20_000;
+export const TAGS_MAX = 10;
+export const TAG_MAX = 30;
+
+/**
+ * Turns the tags text box ("React, hooks , react") into a clean list:
+ * trimmed, lowercased, without blanks or duplicates -> ["react", "hooks"].
+ */
+export function normalizeTags(input: string): string[] {
+  const tags = input
+    .split(",")
+    .map((tag) => tag.trim().toLowerCase())
+    .filter((tag) => tag.length > 0);
+  return [...new Set(tags)];
+}
+
+// Validates the snippet form. Every field arrives from FormData as a string.
+export const snippetSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(1, "Title is required.")
+    .max(TITLE_MAX, `Title must be ${TITLE_MAX} characters or fewer.`),
+
+  language: z.enum(LANGUAGE_VALUES, "Choose a language from the list."),
+
+  // Not trimmed: leading indentation and blank lines can matter in code.
+  code: z
+    .string()
+    .refine((code) => code.trim().length > 0, "Code is required.")
+    .refine(
+      (code) => code.length <= CODE_MAX,
+      `Code must be ${CODE_MAX.toLocaleString("en-US")} characters or fewer.`,
+    ),
+
+  tags: z
+    .string()
+    .transform(normalizeTags)
+    .pipe(
+      z
+        .array(
+          z.string().max(TAG_MAX, `Each tag must be ${TAG_MAX} characters or fewer.`),
+        )
+        .max(TAGS_MAX, `Use at most ${TAGS_MAX} tags.`),
+    ),
+
+  // Optional: an empty text box is saved as null, not "".
+  description: z
+    .string()
+    .trim()
+    .max(DESCRIPTION_MAX, `Description must be ${DESCRIPTION_MAX} characters or fewer.`)
+    .transform((value) => (value === "" ? null : value)),
+});
+
+export type SnippetInput = z.infer<typeof snippetSchema>;
+
+// The raw text of each form field (before validation), sent back so the form
+// can be refilled when saving fails.
+export type SnippetFormValues = Record<keyof z.input<typeof snippetSchema>, string>;
+
+export type SnippetFormState = {
+  errors?: Partial<Record<keyof SnippetFormValues, string[]>>;
+  message?: string;
+  values?: SnippetFormValues;
+};

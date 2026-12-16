@@ -11,6 +11,26 @@ datasource db {
 }
 
 // ---------------------------------------------------------------------------
+// App models
+// ---------------------------------------------------------------------------
+
+model Snippet {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  language    String // e.g. "typescript", "sql", "bash" (see src/lib/languages.ts)
+  code        String
+  tags        String[] // lowercase, trimmed, no duplicates
+  isPublic    Boolean  @default(false)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+}
+
+// ---------------------------------------------------------------------------
 // Auth.js models (shape required by @auth/prisma-adapter).
 // Docs: https://authjs.dev/getting-started/adapters/prisma
 // ---------------------------------------------------------------------------
@@ -23,6 +43,7 @@ model User {
   image         String?
   accounts      Account[]
   sessions      Session[]
+  snippets      Snippet[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

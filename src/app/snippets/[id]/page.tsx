@@ -3,16 +3,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { deleteSnippet } from "@/actions/snippets";
+import { deleteSnippet, togglePublic } from "@/actions/snippets";
 import { CodeBlock } from "@/components/snippets/code-block";
 import { CopyButton } from "@/components/snippets/copy-button";
 import { DeleteSnippetButton } from "@/components/snippets/delete-snippet-button";
+import { SharePanel } from "@/components/snippets/share-panel";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { dashboardHref } from "@/lib/dashboard-url";
 import { formatDate } from "@/lib/format";
 import { languageLabel } from "@/lib/languages";
 import { getMySnippet } from "@/lib/snippets";
+import { getBaseUrl } from "@/lib/url";
 
 export const metadata: Metadata = {
   title: "Snippet · Snippet Vault",
@@ -46,6 +48,7 @@ export default function SnippetPage({ params }: SnippetPageProps) {
 async function SnippetDetail({ params }: SnippetPageProps) {
   const { id } = await params;
   const snippet = await getMySnippet(id);
+  const shareUrl = `${await getBaseUrl()}/s/${snippet.id}`;
 
   return (
     <article className="space-y-6">
@@ -88,6 +91,12 @@ async function SnippetDetail({ params }: SnippetPageProps) {
           <p className="whitespace-pre-line text-muted-foreground">{snippet.description}</p>
         )}
       </header>
+
+      <SharePanel
+        isPublic={snippet.isPublic}
+        shareUrl={shareUrl}
+        action={togglePublic.bind(null, snippet.id)}
+      />
 
       <div className="relative">
         <CodeBlock code={snippet.code} language={snippet.language} className="text-sm" />

@@ -124,6 +124,51 @@ export async function updateSnippet(
   redirect(`/snippets/${parsedId.data}`);
 }
 
+export type TogglePublicResult = { message?: string };
+
+/**
+ * Makes a snippet public (anyone with the /s/[id] link can view it) or
+ * private again. Takes the new value rather than flipping the current one,
+ * so a double-click can't undo itself. `id` is bound by the page.
+ */
+export async function togglePublic(
+  id: string,
+  isPublic: boolean,
+): Promise<TogglePublicResult> {
+  const userId = await getUserId();
+  if (!userId) {
+    return { message: SIGNED_OUT_MESSAGE };
+  }
+
+  const parsedId = snippetIdSchema.safeParse(id);
+  const parsedValue = z.boolean().safeParse(isPublic);
+  if (!parsedId.success || !parsedValue.success) {
+    return { message: NOT_FOUND_MESSAGE };
+  }
+
+  let updatedCount: number;
+  try {
+    // Only changes the snippet if the signed-in user owns it.
+    const result = await db.snippet.updateMany({
+      where: { id: parsedId.data, userId },
+      data: { isPublic: parsedValue.data },
+    });
+    updatedCount = result.count;
+  } catch (error) {
+    console.error("togglePublic failed", error);
+    return { message: "Something went wrong. Please try again." };
+  }
+
+  if (updatedCount === 0) {
+    return { message: NOT_FOUND_MESSAGE };
+  }
+
+  revalidatePath("/dashboard");
+  revalidatePath(`/snippets/${parsedId.data}`);
+  revalidatePath(`/s/${parsedId.data}`);
+  return {};
+}
+
 export type DeleteSnippetState = { message?: string };
 
 /**

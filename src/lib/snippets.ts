@@ -73,6 +73,35 @@ export async function getMyTags() {
 }
 
 /**
+ * A snippet for the public share page /s/[id]. Needs no login.
+ * Shows the 404 page unless the snippet exists AND is public, so a private
+ * snippet looks exactly like one that doesn't exist. Only the fields the page
+ * displays are loaded: the owner's id never leaves the server.
+ */
+export async function getPublicSnippet(id: string) {
+  const parsedId = snippetIdSchema.safeParse(id);
+  if (!parsedId.success) {
+    notFound();
+  }
+
+  const snippet = await db.snippet.findFirst({
+    where: { id: parsedId.data, isPublic: true },
+    select: {
+      title: true,
+      description: true,
+      language: true,
+      code: true,
+      tags: true,
+      updatedAt: true,
+    },
+  });
+  if (!snippet) {
+    notFound();
+  }
+  return snippet;
+}
+
+/**
  * One of the signed-in user's snippets. Shows the 404 page if the id is
  * malformed, the snippet doesn't exist or it belongs to someone else: all
  * three look the same, so the page never reveals that a snippet exists.

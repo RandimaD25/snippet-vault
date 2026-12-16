@@ -1,3 +1,4 @@
+import { GlobeIcon } from "lucide-react";
 import Link from "next/link";
 
 import { CodeBlock } from "@/components/snippets/code-block";
@@ -22,7 +23,7 @@ const PREVIEW_LINES = 12;
 type SnippetCardProps = {
   snippet: Pick<
     Snippet,
-    "id" | "title" | "description" | "language" | "code" | "tags" | "updatedAt"
+    "id" | "title" | "description" | "language" | "code" | "tags" | "isPublic" | "updatedAt"
   >;
 };
 
@@ -43,9 +44,15 @@ export function SnippetCard({ snippet }: SnippetCardProps) {
               {snippet.title}
             </Link>
           </CardTitle>
-          <Badge variant="secondary" className="shrink-0">
-            {languageLabel(snippet.language)}
-          </Badge>
+          <div className="flex shrink-0 gap-1.5">
+            {snippet.isPublic && (
+              <Badge variant="outline" title="Anyone with the link can view it">
+                <GlobeIcon />
+                Public
+              </Badge>
+            )}
+            <Badge variant="secondary">{languageLabel(snippet.language)}</Badge>
+          </div>
         </div>
         {snippet.description && (
           <CardDescription className="line-clamp-2">

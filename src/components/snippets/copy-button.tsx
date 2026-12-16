@@ -9,11 +9,13 @@ type CopyStatus = "idle" | "copied" | "error";
 
 type CopyButtonProps = {
   text: string;
+  /** The button text before copying, such as "Copy link". */
+  label?: string;
   className?: string;
 };
 
 // Client Component: the clipboard is a browser API.
-export function CopyButton({ text, className }: CopyButtonProps) {
+export function CopyButton({ text, label = "Copy", className }: CopyButtonProps) {
   const [status, setStatus] = useState<CopyStatus>("idle");
 
   // Go back to "Copy" two seconds after showing feedback.
@@ -43,11 +45,11 @@ export function CopyButton({ text, className }: CopyButtonProps) {
         className={className}
       >
         {status === "copied" ? <CheckIcon /> : <CopyIcon />}
-        {status === "copied" ? "Copied!" : status === "error" ? "Couldn't copy" : "Copy"}
+        {status === "copied" ? "Copied!" : status === "error" ? "Couldn't copy" : label}
       </Button>
       {/* Announces the result to screen reader users. */}
       <span aria-live="polite" className="sr-only">
-        {status === "copied" ? "Code copied to clipboard" : ""}
+        {status === "copied" ? "Copied to clipboard" : ""}
       </span>
     </>
   );

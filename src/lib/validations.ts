@@ -71,6 +71,28 @@ export const snippetSchema = z.object({
 
 export type SnippetInput = z.infer<typeof snippetSchema>;
 
+export const SEARCH_MAX = 100;
+
+// One value from the URL: `?q=a&q=b` arrives as an array, so keep the first.
+// Anyone can edit a URL, so bad values are dropped instead of failing.
+const searchParam = (max: number) =>
+  z.preprocess(
+    (value) => (Array.isArray(value) ? value[0] : value),
+    z
+      .string()
+      .catch("")
+      .transform((text) => text.trim().slice(0, max) || undefined),
+  );
+
+/** Reads `/dashboard?q=debounce&tag=react`. Missing or empty values become undefined. */
+export const dashboardFiltersSchema = z.object({
+  q: searchParam(SEARCH_MAX),
+  // Tags are stored in lowercase, so `?tag=React` also works.
+  tag: searchParam(TAG_MAX).transform((tag) => tag?.toLowerCase()),
+});
+
+export type DashboardFilters = z.infer<typeof dashboardFiltersSchema>;
+
 // The raw text of each form field (before validation), sent back so the form
 // can be refilled when saving fails.
 export type SnippetFormValues = Record<keyof z.input<typeof snippetSchema>, string>;

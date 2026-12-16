@@ -3,6 +3,7 @@ import NextAuth from "next-auth";
 import GitHub from "next-auth/providers/github";
 import { io } from "next/cache";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 
 import { db } from "@/lib/db";
 
@@ -34,11 +35,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
  * random value must never be baked into a page shared by everyone.
  * `await io()` tells Next.js that request-time work follows, so this part
  * waits for the request (it resolves immediately inside server actions).
+ *
+ * React's `cache()` remembers the result for the rest of one request, so a
+ * page that loads several things for the user looks up the session only once.
  */
-export async function getSession() {
+export const getSession = cache(async () => {
   await io();
   return auth();
-}
+});
 
 /**
  * Returns the signed-in user, or redirects to /login if there is none.

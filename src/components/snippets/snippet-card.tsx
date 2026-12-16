@@ -12,6 +12,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import type { Snippet } from "@/generated/prisma/client";
+import { dashboardHref } from "@/lib/dashboard-url";
 import { formatDate } from "@/lib/format";
 import { languageLabel } from "@/lib/languages";
 
@@ -73,8 +74,13 @@ export function SnippetCard({ snippet }: SnippetCardProps) {
       </CardContent>
 
       <CardFooter className="flex flex-wrap items-center gap-2">
+        {/* Each tag links to the dashboard filtered by that tag. */}
         {snippet.tags.map((tag) => (
-          <Badge key={tag} variant="outline">
+          <Badge
+            key={tag}
+            variant="outline"
+            render={<Link href={dashboardHref({ tag })} />}
+          >
             {tag}
           </Badge>
         ))}

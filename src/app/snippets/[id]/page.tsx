@@ -9,6 +9,7 @@ import { CopyButton } from "@/components/snippets/copy-button";
 import { DeleteSnippetButton } from "@/components/snippets/delete-snippet-button";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import { dashboardHref } from "@/lib/dashboard-url";
 import { formatDate } from "@/lib/format";
 import { languageLabel } from "@/lib/languages";
 import { getMySnippet } from "@/lib/snippets";
@@ -51,13 +52,17 @@ async function SnippetDetail({ params }: SnippetPageProps) {
       <header className="space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 space-y-2">
-            <h1 className="text-2xl font-semibold tracking-tight break-words">
+            <h1 className="text-2xl font-semibold tracking-tight wrap-break-word">
               {snippet.title}
             </h1>
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="secondary">{languageLabel(snippet.language)}</Badge>
               {snippet.tags.map((tag) => (
-                <Badge key={tag} variant="outline">
+                <Badge
+                  key={tag}
+                  variant="outline"
+                  render={<Link href={dashboardHref({ tag })} />}
+                >
                   {tag}
                 </Badge>
               ))}

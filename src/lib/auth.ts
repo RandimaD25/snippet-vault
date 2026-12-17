@@ -1,21 +1,31 @@
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import NextAuth from "next-auth";
 import GitHub from "next-auth/providers/github";
+import Google from "next-auth/providers/google";
 import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
 import { db } from "@/lib/db";
 
-// Auth.js config. The GitHub provider reads AUTH_GITHUB_ID and
-// AUTH_GITHUB_SECRET from the environment, and Auth.js reads AUTH_SECRET.
+// Auth.js config. The providers read their keys from the environment:
+// GitHub uses AUTH_GITHUB_ID / AUTH_GITHUB_SECRET, Google uses
+// AUTH_GOOGLE_ID / AUTH_GOOGLE_SECRET, and Auth.js itself reads AUTH_SECRET.
+//
+// Each sign-in method is its own account, even with the same email address.
+// Auth.js could merge them (allowDangerousEmailAccountLinking), but GitHub
+// doesn't always verify emails, so someone could claim another person's
+// address there and take over their Google sign-in. Instead, the login page
+// explains which button to use (the OAuthAccountNotLinked error).
 export const { handlers, auth, signIn, signOut } = NextAuth({
   // With an adapter, sessions are stored in the database (the Session table)
   // and the browser cookie only holds a random session token.
   adapter: PrismaAdapter(db),
-  providers: [GitHub],
+  providers: [GitHub, Google],
   pages: {
     signIn: "/login",
+    // Sign-in problems come back to the login page as /login?error=<code>.
+    error: "/login",
   },
   callbacks: {
     // Expose the user's database id on `session.user.id`, so pages and

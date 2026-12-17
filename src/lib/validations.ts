@@ -93,6 +93,11 @@ export const dashboardFiltersSchema = z.object({
 
 export type DashboardFilters = z.infer<typeof dashboardFiltersSchema>;
 
+/** Reads `/login?error=<code>`, which Auth.js adds when a sign-in fails. */
+export const loginErrorSchema = z.object({
+  error: searchParam(50),
+});
+
 // The raw text of each form field (before validation), sent back so the form
 // can be refilled when saving fails.
 export type SnippetFormValues = Record<keyof z.input<typeof snippetSchema>, string>;

@@ -10,7 +10,7 @@ This is also a learning project. Keep the code simple, readable and idiomatic. P
 
 ### Core user flow
 
-1. Sign in with GitHub.
+1. Sign in with GitHub or Google.
 2. Click **New snippet** and enter a title, language, code, tags and an optional description.
 3. See all snippets on the dashboard, with syntax highlighting.
 4. Search (for example "debounce") or filter by tag (for example `react`), then copy code with one click.
@@ -20,7 +20,7 @@ This is also a learning project. Keep the code simple, readable and idiomatic. P
 
 - **Framework:** Next.js (App Router) with TypeScript in strict mode
 - **Styling:** Tailwind CSS and shadcn/ui components
-- **Auth:** Auth.js (NextAuth v5) with the GitHub provider and the Prisma adapter
+- **Auth:** Auth.js (NextAuth v5) with the GitHub and Google providers and the Prisma adapter
 - **Database:** PostgreSQL (local via Docker, or hosted on Neon or Supabase)
 - **ORM:** Prisma
 - **Validation:** Zod, used for every form and server action input
@@ -118,6 +118,8 @@ DIRECT_URL=     # Neon direct connection (Prisma CLI / migrations)
 AUTH_SECRET=
 AUTH_GITHUB_ID=
 AUTH_GITHUB_SECRET=
+AUTH_GOOGLE_ID=
+AUTH_GOOGLE_SECRET=
 ```
 
 ## Build plan

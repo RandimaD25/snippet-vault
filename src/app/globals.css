@@ -84,6 +84,8 @@
 }
 
 .dark {
+  /* Dark scrollbars and native form controls too. */
+  color-scheme: dark;
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
@@ -131,7 +133,7 @@
 
 /* Shiki code blocks: the HTML carries light colors by default and the dark
    theme's colors as --shiki-dark* variables. Switch to them in dark mode
-   (dark mode itself is wired up in milestone 8). */
+   (the "dark" class on <html>, see src/lib/theme.ts). */
 .dark .shiki,
 .dark .shiki span {
   color: var(--shiki-dark) !important;

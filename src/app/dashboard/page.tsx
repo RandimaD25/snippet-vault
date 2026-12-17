@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { SearchInput } from "@/components/snippets/search-input";
 import { SnippetCard } from "@/components/snippets/snippet-card";
+import { SnippetListSkeleton } from "@/components/snippets/skeletons";
 import { TagFilter } from "@/components/snippets/tag-filter";
 import { buttonVariants } from "@/components/ui/button";
 import { getMySnippets, getMyTags } from "@/lib/snippets";
@@ -27,7 +28,7 @@ export default function DashboardPage({ searchParams }: DashboardPageProps) {
         </Link>
       </div>
 
-      <Suspense fallback={<p className="text-muted-foreground">Loading snippets…</p>}>
+      <Suspense fallback={<SnippetListSkeleton />}>
         <Dashboard searchParams={searchParams} />
       </Suspense>
     </main>

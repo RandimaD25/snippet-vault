@@ -8,6 +8,7 @@ import { CodeBlock } from "@/components/snippets/code-block";
 import { CopyButton } from "@/components/snippets/copy-button";
 import { DeleteSnippetButton } from "@/components/snippets/delete-snippet-button";
 import { SharePanel } from "@/components/snippets/share-panel";
+import { SnippetDetailSkeleton } from "@/components/snippets/skeletons";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { dashboardHref } from "@/lib/dashboard-url";
@@ -36,7 +37,7 @@ export default function SnippetPage({ params }: SnippetPageProps) {
       </Link>
 
       {/* The id is only known per request, so it is read inside Suspense. */}
-      <Suspense fallback={<p className="text-muted-foreground">Loading snippet…</p>}>
+      <Suspense fallback={<SnippetDetailSkeleton />}>
         <SnippetDetail params={params} />
       </Suspense>
     </main>

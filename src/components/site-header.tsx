@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { ThemeToggle } from "@/components/theme-toggle";
 import { UserMenu } from "@/components/user-menu";
 
 export function SiteHeader() {
@@ -11,11 +12,14 @@ export function SiteHeader() {
           Snippet Vault
         </Link>
 
-        {/* The user menu reads the session at request time. The boundary lets
-            the rest of the page render (and be prerendered) without waiting. */}
-        <Suspense fallback={<div className="size-8 rounded-full bg-muted" />}>
-          <UserMenu />
-        </Suspense>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          {/* The user menu reads the session at request time. The boundary lets
+              the rest of the page render (and be prerendered) without waiting. */}
+          <Suspense fallback={<div className="size-8 rounded-full bg-muted" />}>
+            <UserMenu />
+          </Suspense>
+        </div>
       </div>
     </header>
   );

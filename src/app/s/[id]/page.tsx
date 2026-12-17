@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { CodeBlock } from "@/components/snippets/code-block";
 import { CopyButton } from "@/components/snippets/copy-button";
+import { SnippetDetailSkeleton } from "@/components/snippets/skeletons";
 import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/format";
 import { languageLabel } from "@/lib/languages";
@@ -23,7 +24,7 @@ type SharedSnippetPageProps = {
 export default function SharedSnippetPage({ params }: SharedSnippetPageProps) {
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8">
-      <Suspense fallback={<p className="text-muted-foreground">Loading snippet…</p>}>
+      <Suspense fallback={<SnippetDetailSkeleton />}>
         <SharedSnippet params={params} />
       </Suspense>
     </main>

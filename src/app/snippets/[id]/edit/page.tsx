@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { updateSnippet } from "@/actions/snippets";
 import { SnippetForm } from "@/components/snippets/snippet-form";
+import { SnippetFormSkeleton } from "@/components/snippets/skeletons";
 import type { Snippet } from "@/generated/prisma/client";
 import { getMySnippet } from "@/lib/snippets";
 import type { SnippetFormValues } from "@/lib/validations";
@@ -19,7 +20,7 @@ export default function EditSnippetPage({ params }: EditSnippetPageProps) {
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8">
       <h1 className="mb-6 text-2xl font-semibold tracking-tight">Edit snippet</h1>
-      <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>
+      <Suspense fallback={<SnippetFormSkeleton />}>
         <EditSnippet params={params} />
       </Suspense>
     </main>
